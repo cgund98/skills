@@ -1,4 +1,4 @@
-# Design doc templates
+# Spec templates
 
 An agent drafts these documents and an architect reviews them before any code is written. There are two versions.
 
@@ -17,10 +17,38 @@ Use the short one unless one of these is true. They are about what the change ad
 - Existing data has to be converted
 - It takes more than one pull request
 - There are two or more architectures worth comparing. An open question about behavior is not one
+- One of its flows needs a model, by the test below
 
 The size of the diff does not decide. A small fix to a payment retry can need the long version.
 
 If one of these turns up while writing the short version, stop and say so. Move what is written into the long one. The IDs stay the same.
+
+## Does it need a model
+
+Some flows go wrong only when things happen in an unlucky order. Reading a document rarely finds those, and a small model that tries every order does. For each flow, count the lines that are true because of what the change adds:
+
+1. Something can change while you wait, such as typing during a save
+2. Two or more parties write the same data, such as two windows, or a job and a person
+3. It has several steps, and can stop halfway
+4. "It failed" might not be true, because a request that timed out may have gone through
+5. People can leave, retry, cancel, or restart partway
+
+| True | Do |
+| --- | --- |
+| 0 or 1 | Nothing more. Ordinary tests are enough |
+| 2 | Fill in the table of every event in every state |
+| 3 or more | Use the long version, and model the flow in the architecture step, as [modeling.md](../modeling.md) says |
+
+Lower the bar by one if a mistake loses data or cannot be undone. The numbers are a rule of thumb. If you cannot write a rule that starts with "No matter what order things happen in", there is probably nothing to model.
+
+A screen does not need a model because it is complicated, and a simple route can need one:
+
+| Model it | Do not |
+| --- | --- |
+| Autosave | Layout, selection, and validation in a table |
+| Canceling a job that has to undo its work | Ordinary routes that create, read, update, and delete |
+| Uploads with retry | Permission checks |
+| Two people publishing versions of one thing | A form with one Save button |
 
 ## Short version
 
@@ -70,6 +98,8 @@ The templates are a menu. Use the sections that help the reviewer decide somethi
 ├── technical_docs/
 │   ├── 01-backend.md          links back to the parent
 │   └── 02-frontend.md
+├── models/                    only if a flow needs one
+│   └── autosave.fizz
 └── decisions.md
 ```
 
@@ -98,6 +128,7 @@ The parent links every breakout document, with a sentence on what it covers. One
 | `R1` | Requirement | 1-problem | Not used. The rules are enough |
 | `B1` | Business rule | 2-behavior | 1-problem |
 | `E1` | Edge case | 2-behavior | 1-problem |
+| `G1` | Guard: what keeps an order of events from breaking a rule | 3-architecture, with a model | Not used |
 | `Q1` | Open question | decisions | 1-problem |
 | `D1` | Decision | decisions | 1-problem |
 

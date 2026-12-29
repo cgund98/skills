@@ -32,6 +32,14 @@ flowchart TD
     check -->|B2| two[Other result]
 ```
 
+## Every event in every state
+
+> If needed: only when a flow scores 2 in the test under "Does it need a model". Fill in every cell: the next state, "refused", "ignored", or "cannot happen", with the reason. An empty cell is an open question.
+
+| State | {Event 1} | {Event 2} |
+| --- | --- | --- |
+| {State} | {Result} | {Result} |
+
 ## Edge cases
 
 > Consider: missing input, the same thing twice, two at once, stopping halfway, a service that does not answer, data from before the change. List only those that can happen here.

@@ -1,6 +1,6 @@
 ---
 name: review-spec
-description: Try to break a proposed spec before it is built, by gathering its context into a local file and handing it to specialist reviewers for the business model and the architecture. Use this when the user asks to review, critique, challenge, stress-test, or poke holes in a spec, design doc, RFC, PRD, or a ticket that has not been built yet. To write a spec, use design-docs. To review code, use review-code.
+description: Try to break a proposed spec before it is built, by gathering its context into a local file and handing it to specialist reviewers for the business model and the architecture. Use this when the user asks to review, critique, challenge, stress-test, or poke holes in a spec, design doc, RFC, PRD, or a ticket that has not been built yet. To write a spec, use write-spec. To review code, use review-code.
 ---
 
 # Review a spec
@@ -223,4 +223,4 @@ Found by: {IDs}
 
 In your answer, give the verdict, the holes that block or need an answer, and a link to the report. Mention "Not needed yet" in one line if it has anything. Say if a reviewer failed or a source was missing, since that limits the verdict. If nothing serious was found, say so and do not promote minor points.
 
-If the spec came from design-docs, offer to record the holes as open questions there.
+If the spec came from write-spec, offer to record the holes as open questions there.

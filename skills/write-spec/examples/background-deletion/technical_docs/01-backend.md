@@ -125,8 +125,9 @@ The request's context counts only until the stage is stored. After that, a close
 | Order of events | Correct result | Guard |
 | --- | --- | --- |
 | Two windows send the first `DELETE` | One deletion begins. The other request is refused, or joins it | `Turns.Block`, then `StartDeletion` with `deletion_phase = ''` in its condition |
-| The job begins a try, and the person cancels | One of them wins | `acting`: a cancel only tries to take the lock. Then `CancelDeletion` with `'stopping'` in its condition |
-| The page shows 1 file, a program writes another, and the person chooses "Delete anyway" | Refused, with the new count | `askAgain` counts, and compares with what was shown |
+| The job begins a try, and the person cancels | One of them wins | G1 and G2. `acting`: a cancel only tries to take the lock. Then `CancelDeletion` with `'stopping'` in its condition |
+| The page shows 1 file, a program writes another, and the person chooses "Delete anyway" | Refused, with the new count | G3. `askAgain` counts, and compares with what was shown |
+| The dialog shows 1 file, the agent writes another, and the person chooses "Delete anyway" | Refused, or asked again | None yet. G5, if Q3 is decided that way |
 | A step deletes the folder, and the person chooses "Leave the folder" | Refused | `refuseToKeep`, when `acting` is taken |
 | `Close` runs, and a `DELETE` arrives | No job begins after the wait | Both take `changing`, and `Delete` checks the service's context |
 | The list is read, then the session is deleted, then its state is looked up | It is not listed as an ordinary session | `Sessions` reads that session again |

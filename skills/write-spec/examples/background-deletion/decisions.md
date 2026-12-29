@@ -6,6 +6,7 @@
 | --- | --- | --- | --- | --- |
 | Q1 | What happens to a deletion when Docker was uninstalled and will not come back? Today it waits, and tries every 5 minutes, without an end | A: Keep waiting. The session stays in the list for good. B: Offer "Forget the container", which deletes everything else and may leave a container behind if Docker returns | B, offered on the page while it waits. The person knows whether Docker is coming back | [Behavior](2-behavior.md#edge-cases), E9 |
 | Q2 | When the person leaves the folder after it was moved aside, what is it called? Today it stays `..deleting-<session ID>` | A: Keep that name, and say it on the page. B: Move it back to its old name if that is free | A. Some of its files may be gone, and the old name would hide that | [Behavior](2-behavior.md#edge-cases), E11 |
+| Q3 | What does "Delete anyway" cover when the agent has written another file since the dialog opened? Today everything goes, because Minke does not count again ([deletion.go](https://github.com/cgund98/minke/blob/9e6583be0338a83661c444297cc296b355ec3fb8/backend/internal/domain/session/deletion.go), `Delete` and `deleteEverything`) [C]. That breaks B5 | A: Store the accepted count with the choice. The deletion then begins in stage `stopping`, and the job asks again if the count has changed. It needs a new column. B: Count again when the person chooses. That is less work, but misses what the agent writes until it is stopped | A. The [model](3-architecture.md#model) passes with it | [Architecture](3-architecture.md#model), G5 |
 
 ## Decisions
 

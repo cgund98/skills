@@ -83,7 +83,7 @@ flowchart TD
 
 ### Races
 
-> Write out the order of events that goes wrong, such as "A reads, B deletes, A writes".
+> Write out the order of events that goes wrong, such as "A reads, B deletes, A writes". Include each one that the model found and this part guards against, with the ID of the guard.
 
 | Order of events | Correct result | Guard |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ flowchart TD
 
 ## Tests
 
-> Cover every rule, edge case, race, and failed step that this part is responsible for. Name what stays untested.
+> Cover every rule, edge case, guard, race, and failed step that this part is responsible for. Name what stays untested.
 
 | Covers | Test | Level |
 | --- | --- | --- |

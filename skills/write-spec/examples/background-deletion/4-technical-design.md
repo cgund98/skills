@@ -121,7 +121,7 @@ No event of this type tells the end. The session leaves `minke.overview.v1.chang
 | B12 | `TestDeletionIsToldByEvents` | API |
 | B4, B5, B16, E2, E4 | `deletions.spec.ts` | End to end |
 
-**Not covered:** A real VM, and a real Docker that is switched off and on during a deletion. E9 and E11 wait for Q1 and Q2.
+**Not covered:** A real VM, and a real Docker that is switched off and on during a deletion. E9, E11, and E14 wait for Q1, Q2, and Q3.
 
 **Not affected:** Who may call the API. The desktop shell.
 

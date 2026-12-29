@@ -13,7 +13,7 @@ Previous: [problem](1-problem.md) · Next: [architecture](3-architecture.md) · 
 
 ## Business rules
 
-> One rule per row, each true or false on its own. Include rules that exist today and still apply.
+> One rule per row, each true or false on its own. Include rules that exist today and still apply. If a flow needs a model, start each rule that must survive any order of events with "No matter what order things happen in". The model checks those.
 
 | ID | Rule | Reason | Covers | New? |
 | --- | --- | --- | --- | --- |

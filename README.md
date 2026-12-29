@@ -6,7 +6,7 @@ Skills and agents for Claude Code.
 
 | Skill | What it does |
 | --- | --- |
-| [design-docs](skills/design-docs/SKILL.md) | Drafts design documents, one step at a time, for review before any code is written |
+| [write-spec](skills/write-spec/SKILL.md) | Drafts a spec as a set of design documents, one step at a time, for review before any code is written |
 | [review-spec](skills/review-spec/SKILL.md) | Tries to break a spec's business model and architecture, with several reviewers |
 | [review-code](skills/review-code/SKILL.md) | Checks an implementation against its ticket or spec, with several reviewers, and checks again after feedback |
 | [write-human](skills/write-human/SKILL.md) | Removes the signs of AI writing from prose |

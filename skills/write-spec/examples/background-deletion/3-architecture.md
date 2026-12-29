@@ -7,7 +7,7 @@ Previous: [behavior](2-behavior.md) · Next: [technical design](4-technical-desi
 
 The API looks for losses, stores that the session is being deleted, and answers. One job per session does the rest. Every step of the job can be repeated, so the job never has to know which step comes next: after a failure or a restart, it goes through the steps again, and what is done already costs nothing. Only the point of no return is stored.
 
-**Please check:** The job starts over instead of recording each step (D2). The worktree is renamed before it is deleted (D3).
+**Please check:** The job starts over instead of recording each step (D2). The worktree is renamed before it is deleted (D3). Q3: the [model](#model) found an order in which a file is lost without a word.
 
 ## Overview
 
@@ -139,7 +139,25 @@ The problem is not stored. The next start finds the same one again, or finds it 
 | B15, E6 | Worktrees and Git | Reads what is at the place before it touches it |
 | B17 | Worktrees and Git | Never deletes the branch. The conversation is not among the files that go |
 | E12 | UI | Lists an archived session in deletion only when it needs the person |
-| E9, E11 | Nothing | Q1 and Q2 |
+| E9, E11, E14 | Nothing | Q1, Q2, and Q3 |
+
+## Model
+
+One deletion, from the click until the worktree is gone. Four lines of the test are true: files can change while Minke waits, a person and a job write the same stage, the job can stop halfway, and the person can cancel. The model is [models/deletion.fizz](models/deletion.fizz).
+
+**Result:** It fails for the design as it was built, which has G1 to G4. With G5, which is Q3, it passes, with 254 states.
+
+**Limits:** Two files written, at any moment, and one restart.
+
+**Left out:** "Leave the folder", Docker that does not answer, failed steps, and two windows. A file that replaces another is not noticed, because only counts are compared. Counting and renaming the folder is one step in the model, and two in reality.
+
+| ID | Guard | Without it | Breaks |
+| --- | --- | --- | --- |
+| G1 | A cancel or a choice is refused while a step runs | The job begins, the person cancels, and the job deletes the sandbox of an ordinary session | B7 |
+| G2 | A cancel needs the stage `stopping` | The sandbox is deleted, Minke restarts, and the person cancels. The session has no sandbox | B7 |
+| G3 | "Delete anyway" on the page counts again | Nothing, once there is G5. It stays because the person gets the new count at once | |
+| G4 | The job counts after everything has stopped | Nothing breaks, because the removal counts again. It stays because the question comes while the person can still cancel | |
+| G5 | Not decided, Q3: the accepted count is stored, and the job compares with it each time | The dialog names 1 file, the agent writes another, and the person chooses "Delete anyway". Both files go | B5 |
 
 ## Alternatives
 
@@ -156,4 +174,5 @@ The problem is not stored. The next start finds the same one again, or finds it 
 | --- | --- | --- |
 | A step is not really repeatable | A deletion that fails the same way at each start | A test that fails and cuts off each step in turn |
 | The count misses work that exists only in the session | Someone reports lost changes | Add it to what counts as a loss. Changes set aside were such a case |
+| Someone loses a file that the dialog did not name | Someone reports lost changes | Q3 |
 | A deletion waits forever | "Deletion waits for Docker" that never goes away | Q1 |

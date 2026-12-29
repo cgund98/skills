@@ -71,6 +71,22 @@ sequenceDiagram
 | --- | --- | --- |
 | B1, E1 | {Part} | {Mechanism} |
 
+## Model
+
+> Only if a flow needs one, by the test in the templates README. `modeling.md` in the skill says how. Someone who does not open the model has to understand this section.
+
+{Which flow, and which lines of the test are true.} The model is [models/{flow}.fizz](models/{flow}.fizz).
+
+**Result:** {Passes or fails, with which guards, and the number of states. Or "Not run", and why.}
+
+**Limits:** {How many items, edits, and crashes it tries.}
+
+**Left out:** {What the model does not contain, so nobody takes it as checked.}
+
+| ID | Guard | Without it | Breaks |
+| --- | --- | --- | --- |
+| G1 | {What the design does} | {Order of events that goes wrong} | {B1} |
+
 ## Alternatives
 
 > Real options only, including "change nothing" or a smaller change if either would partly work.

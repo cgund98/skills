@@ -7,7 +7,7 @@ Previous: [problem](1-problem.md) · Next: [architecture](3-architecture.md) · 
 
 Minke first looks for work that would be lost. If there is none, or the person accepts the loss, the deletion is accepted and the next session opens. Minke does the rest alone, and keeps the session in the list until it is gone. It asks only when it finds new work, cannot find the repository, or has failed three times.
 
-**Please check:** B5 and B11, which say how far one "yes" from the person reaches. Q1: a deletion can wait forever for a Docker that never comes back.
+**Please check:** B5 and B11, which say how far one "yes" from the person reaches. Q3: today it reaches too far when the agent goes on working behind the dialog. Q1: a deletion can wait forever for a Docker that never comes back.
 
 ## Business rules
 
@@ -138,6 +138,7 @@ Beside its state, a deletion is in one of two stages:
 | E11 | The person leaves the folder after it was moved aside | What is left stays under its temporary name | Nothing about the name | Q2 |
 | E12 | An archived session is deleted | It has no row unless it needs the person | "Not deleted yet", if at all | B12 |
 | E13 | The person types a message to a session in deletion from another window | Refused | "Session is being deleted" | B13 |
+| E14 | The agent writes another file while the dialog is open, and the person chooses "Delete anyway" | The new file is deleted too, against B5 | Nothing | Q3 |
 
 ## Requirements without a rule
 
