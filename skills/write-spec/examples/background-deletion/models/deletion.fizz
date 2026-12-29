@@ -1,0 +1,153 @@
+---
+deadlock_detection: false
+options:
+  max_actions: 100
+  max_concurrent_actions: 1
+  crash_on_yield: false
+---
+# Model of one deletion: the person, the job, and programs that write files.
+# Read with ../3-architecture.md#model. Run: fizz deletion.fizz
+
+# Guards. Each can be turned off to see what it prevents.
+G1_ONE_AT_A_TIME = True   # a cancel or a choice is refused while a step runs
+G2_CANCEL_BY_STAGE = True # a cancel needs the stage "stopping"
+G3_PAGE_COUNTS = True     # "Delete anyway" on the page counts again
+G4_SECOND_LOOK = True     # the job counts after everything has stopped
+G5_STORE_COUNT = False    # not in the design yet, see Q3: the accepted count is
+                          # stored, and the job compares with it every time
+
+WRITES = 2
+CRASHES = 1
+
+# B5, R2: no matter what order things happen in, nothing is lost that the
+# person did not agree to.
+always assertion NothingLostUnnamed:
+  return not gone or files <= agreed
+
+# B7: no matter what order things happen in, an ordinary session is whole.
+always assertion OrdinaryIsWhole:
+  return stage != "" or (not gone and not sandbox_gone)
+
+exists assertion CanBeCanceled:
+  return canceled
+
+exists assertion CanBeDeletedAfterYes:
+  return gone and files == 2 and agreed == 2
+
+exists assertion CanAskAfterACrash:
+  return crashes == 1 and page > 0
+
+action Init:
+  stage = ""           # stored: "", "stopping", "removing", "done"
+  choice = ""          # stored: "remove" or "discard"
+  accepted = 0         # stored, only with G5
+  files = 0            # what would be lost
+  dialog = 0           # the count that the dialog names, 0 when closed
+  page = 0             # the count that the page names, 0 without a problem
+  agreed = 0           # what the person meant. The application has no such record
+  step = ""            # the step that the job runs, "" between tries
+  sandbox_gone = False
+  gone = False
+  canceled = False
+  writes = 0
+  crashes = 0
+
+atomic action ProgramWrites:
+  require not gone and writes < WRITES
+  writes += 1
+  files += 1
+
+atomic action PersonDeletes:
+  require stage == "" and dialog == 0
+  if files > 0:
+    dialog = files
+  else:
+    stage = "stopping"
+    choice = "remove"
+    accepted = 0
+
+atomic action PersonDeletesAnywayInDialog:
+  require stage == "" and dialog > 0
+  agreed = dialog
+  accepted = dialog
+  dialog = 0
+  choice = "discard"
+  if G5_STORE_COUNT:
+    stage = "stopping"
+  else:
+    stage = "removing"
+
+atomic action PersonDeletesAnywayOnPage:
+  require page > 0 and (step == "" or not G1_ONE_AT_A_TIME)
+  agreed = page
+  if G3_PAGE_COUNTS and files != page:
+    page = files
+  else:
+    accepted = page
+    page = 0
+    choice = "discard"
+    if not G5_STORE_COUNT:
+      stage = "removing"
+
+atomic action PersonCancels:
+  require stage in ["stopping", "removing"]
+  require step == "" or not G1_ONE_AT_A_TIME
+  require stage == "stopping" or not G2_CANCEL_BY_STAGE
+  stage = ""
+  choice = ""
+  accepted = 0
+  agreed = 0
+  page = 0
+  canceled = True
+
+# The job. Other things can happen between any two of its steps.
+atomic action JobBegins:
+  require stage in ["stopping", "removing"] and step == "" and page == 0
+  if stage == "stopping":
+    step = "look"
+  else:
+    step = "delete sandbox"
+
+atomic action JobLooks:
+  require step == "look"
+  allowed = 0
+  if G5_STORE_COUNT:
+    allowed = accepted
+  if G4_SECOND_LOOK and files > allowed:
+    page = files
+    step = ""
+  else:
+    step = "store"
+
+atomic action JobStoresStage:
+  require step == "store"
+  if stage == "stopping":
+    stage = "removing"
+  step = "delete sandbox"
+
+atomic action JobDeletesSandbox:
+  require step == "delete sandbox"
+  sandbox_gone = True
+  step = "remove worktree"
+
+# Counting and renaming the folder is one step here.
+atomic action JobRemovesWorktree:
+  require step == "remove worktree"
+  asks = choice != "discard" and files > 0
+  if G5_STORE_COUNT:
+    asks = files > accepted
+  step = ""
+  if asks:
+    page = files
+  else:
+    gone = True
+    if stage != "":
+      stage = "done"
+
+# What is only in memory is lost: the step, the page, and the dialog.
+atomic action MinkeRestarts:
+  require crashes < CRASHES and stage != "done"
+  crashes += 1
+  step = ""
+  page = 0
+  dialog = 0
