@@ -1,6 +1,6 @@
 # skills
 
-Skills and agents for Claude Code.
+Skills for Claude Code and Codex, and the reviewer agents that two of them use.
 
 ## Skills
 
@@ -11,14 +11,47 @@ Skills and agents for Claude Code.
 | [review-code](skills/review-code/SKILL.md) | Checks an implementation against its ticket or spec, with several reviewers, and checks again after feedback |
 | [write-human](skills/write-human/SKILL.md) | Removes the signs of AI writing from prose |
 
-The review skills start the agents in [agents/](agents/), so install both folders.
+`review-spec` and `review-code` hand the work to the agents in [agents/](agents/), so install that folder too.
+
+## Install
+
+Clone the repository somewhere permanent. The commands below create symlinks to it, and replace existing links with the same names.
+
+```bash
+git clone https://github.com/cgund98/skills.git
+cd skills
+```
+
+### Claude Code
+
+Run this from the repository root:
+
+```bash
+mkdir -p ~/.claude/skills ~/.claude/agents
+for skill in "$PWD"/skills/*; do ln -sfn "$skill" ~/.claude/skills/; done
+ln -sfn "$PWD/agents" ~/.claude/agents/personal-skills
+```
+
+Start a skill with a slash, for example `/review-code`. Claude also picks one up when your request matches its description.
+
+### Codex
+
+Run this from the repository root:
+
+```bash
+mkdir -p ~/.agents/skills
+for skill in "$PWD"/skills/*; do ln -sfn "$skill" ~/.agents/skills/; done
+ln -sfn "$PWD/agents" ~/.agents/agents
+```
+
+Start a skill with a dollar sign, for example `$review-code`, or choose one from `/skills`.
+
+Codex defines its own agents in TOML, so it does not register the Markdown files in `agents/`. The review skills tell it to start a general agent that reads the matching file instead. The last command puts those files where the skills look for them.
+
+### Update
+
+Run `git pull` in the clone. If it adds a new skill, run the install commands again.
 
 ## Attribution
 
-These agents are unmodified copies from [Han](https://github.com/testdouble/han) by Test Double, at commit [`46e5499`](https://github.com/testdouble/han/tree/46e5499d0769048d8380b8890863be2d1f297c4a/han-core/agents):
-
-`adversarial-security-analyst`, `adversarial-validator`, `behavioral-analyst`, `concurrency-analyst`, `data-engineer`, `devops-engineer`, `software-architect`, `structural-analyst`, `system-architect`, `test-engineer`
-
-`review-spec` and `review-code` adapt Han's independent check of findings, its limits on what counts as a finding, and its test for work that is not needed yet.
-
-Han is copyright 2026 Test Double, Inc. and used under the MIT license, which is in [licenses/han-MIT.txt](licenses/han-MIT.txt).
+Most of the agents come from [Han](https://github.com/testdouble/han) by Test Double. See [ATTRIBUTION.md](ATTRIBUTION.md).
